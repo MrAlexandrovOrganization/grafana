@@ -2,6 +2,10 @@ DOCKER_COMPOSE_BASE = docker compose --project-directory "$(CURDIR)"
 include makefiles/compose.mk
 DOCKER_COMPOSE = docker compose --project-directory "$(CURDIR)" $(COMPOSE_FLAGS)
 DOCKER ?= docker
+GRAFANA_LIFECYCLE_LOCK = .grafana-lifecycle.lock
+ifeq ($(shell uname -s),Linux)
+GRAFANA_LIFECYCLE = flock "$(GRAFANA_LIFECYCLE_LOCK)"
+endif
 NETS = prometheus-net loki-net jaeger-net grafana-datasources-net caddy-grafana-net
 
 TEMPLATE_VARS = $${TELEGRAM_BOT_TOKEN} $${TELEGRAM_CHAT_ID}
@@ -20,7 +24,7 @@ render:
 		done
 
 up: render init
-	$(DOCKER_COMPOSE) up -d
+	$(GRAFANA_LIFECYCLE) $(DOCKER_COMPOSE) up -d
 
 init: network directories config-permissions
 
@@ -43,7 +47,7 @@ directories:
 	@install -m 0644 ./dashboards/*.json "$(MONITORING_DATA_DIR)/grafana-dashboards/"
 
 down:
-	$(DOCKER_COMPOSE) down
+	$(GRAFANA_LIFECYCLE) $(DOCKER_COMPOSE) down
 
 logs:
 	$(DOCKER_COMPOSE) logs -f
@@ -69,3 +73,5 @@ compose-layout-check:
 check: compose-layout-check
 
 include makefiles/observability.mk
+
+include makefiles/vpn-watchdog.mk

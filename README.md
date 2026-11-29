@@ -21,6 +21,22 @@ Tailscale Serve: `sudo tailscale serve --bg --tcp=3000 tcp://127.0.0.1:3000`.
 С телефона с подключённым Tailscale открыть `http://100.64.0.3:3000/`.
 HTTP идёт внутри зашифрованного VPN; публичный доступ к порту 3000 не включён.
 
+### Автовосстановление публичного доступа на WSL
+
+Под пользователем WSL, у которого есть доступ к Docker, один раз выполни
+`make install-vpn-watchdog` из рабочего checkout
+`~/projects/infra/observability/grafana`. Нужны systemd user manager с
+включённым linger, `curl`, Python 3 и `flock`. Состояние и журнал проверяются
+через `systemctl --user status grafana-vpn-watchdog.timer` и
+`journalctl --user -u grafana-vpn-watchdog.service`.
+
+Таймер проверяет полное тело публичной страницы `/login` по HTTPS. После трёх
+подряд ошибок маршрута при работающей локальной странице он пересоздаёт
+Grafana и VPN-контейнер вместе, с существующими образами и томами. После
+попытки восстановления действует пятиминутная пауза перед следующей.
+Для временного отключения выполни
+`systemctl --user disable --now grafana-vpn-watchdog.timer`.
+
 ## Уведомления
 
 Telegram-уведомления отключены. Шаблон контактных точек больше не требует

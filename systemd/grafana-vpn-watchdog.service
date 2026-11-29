@@ -1,0 +1,9 @@
+[Unit]
+Description=Recover the public Grafana ingress after VPN failure
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/projects/infra/observability/grafana
+StateDirectory=grafana-vpn-watchdog
+ExecStart=/usr/bin/make vpn-watchdog
+TimeoutStartSec=4min
