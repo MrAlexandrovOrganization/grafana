@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -38,10 +39,62 @@ class ProbeTests(unittest.TestCase):
                 self.assertIs(watchdog.probe(watchdog.PUBLIC_LOGIN), expected)
 
 
+class StartupRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.run = self.enterContext(patch.object(watchdog.subprocess, "run"))
+        self.enterContext(patch.dict(watchdog.os.environ, {}, clear=True))
+        self.grafana = {
+            "Status": "exited",
+            "Error": "cannot join network of a non running container: tailnet-id",
+        }
+        self.tailnet = {"Status": "running", "Health": {"Status": "healthy"}}
+
+    def inspection(self, network="container:tailnet-id", policy="unless-stopped"):
+        containers = [
+            ["grafana-id", self.grafana, network, policy],
+            ["tailnet-id", self.tailnet, "bridge", "unless-stopped"],
+        ]
+        self.run.return_value = subprocess.CompletedProcess(
+            [], 0, "\n".join(map(json.dumps, containers)).encode()
+        )
+
+    def test_starts_only_grafana_after_tailnet_is_ready(self):
+        self.inspection()
+        with patch.dict(watchdog.os.environ, {"CONTAINER_NAME_PREFIX": "dev-"}):
+            self.assertTrue(watchdog.recover_startup())
+        inspect, start = self.run.call_args_list
+        self.assertEqual(inspect.args[0][-2:], ["dev-grafana", "dev-grafana-tailnet"])
+        self.assertEqual(start.args[0], ["docker", "container", "start", "grafana-id"])
+
+    def test_waits_for_tailnet_health_and_matching_namespace(self):
+        self.tailnet["Health"]["Status"] = "starting"
+        self.inspection()
+        self.assertFalse(watchdog.recover_startup())
+        self.tailnet["Health"]["Status"] = "healthy"
+        self.inspection(network="container:old-tailnet-id")
+        self.assertFalse(watchdog.recover_startup())
+        self.assertEqual(self.run.call_count, 2)
+
+    def test_leaves_manual_stops_alone(self):
+        self.grafana["Error"] = ""
+        self.inspection()
+        self.assertFalse(watchdog.recover_startup())
+        self.grafana["Error"] = "cannot join network of a non running container: tailnet-id"
+        self.inspection(policy="no")
+        self.assertFalse(watchdog.recover_startup())
+        self.assertEqual(self.run.call_count, 2)
+
+    def test_missing_container_does_not_trigger_start(self):
+        self.run.return_value = subprocess.CompletedProcess([], 1, b"")
+        self.assertFalse(watchdog.recover_startup())
+        self.run.assert_called_once()
+
+
 class RecoveryTests(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(TemporaryDirectory())
         self.state = Path(directory)
+        self.startup = self.enterContext(patch.object(watchdog, "recover_startup", return_value=False))
         self.probe = self.enterContext(patch.object(watchdog, "probe"))
         self.recover = self.enterContext(patch.object(watchdog.subprocess, "run"))
         self.enterContext(patch.object(watchdog.time, "sleep"))
@@ -57,6 +110,14 @@ class RecoveryTests(unittest.TestCase):
         watchdog.check(self.state)
         self.assertEqual(self.recover.call_count, 1)
         self.assertEqual(self.probe.call_count, 7)
+
+    def test_startup_recovery_runs_even_during_vpn_cooldown(self):
+        (self.state / "last-recovery").touch()
+        self.startup.return_value = True
+        watchdog.check(self.state)
+        self.startup.assert_called_once()
+        self.probe.assert_not_called()
+        self.recover.assert_not_called()
 
     def test_does_not_recover_transient_failure(self):
         self.probe.side_effect = [watchdog.Probe.ROUTE_FAILURE, watchdog.Probe.READY, watchdog.Probe.READY]

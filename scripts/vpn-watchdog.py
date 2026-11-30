@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Recover the Grafana ingress when the local service is still serving."""
+"""Recover Grafana after a Docker startup race or a public ingress failure."""
 
 from enum import Enum, auto
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -51,7 +52,51 @@ def probe(url):
     return Probe.UNKNOWN
 
 
+def recover_startup():
+    docker = os.environ.get("DOCKER", "docker")
+    prefix = os.environ.get("CONTAINER_NAME_PREFIX", "")
+    result = subprocess.run(
+        [
+            docker, "container", "inspect", "--format",
+            '[{{json .Id}},{{json .State}},{{json .HostConfig.NetworkMode}},'
+            '{{json .HostConfig.RestartPolicy.Name}}]',
+            prefix + "grafana", prefix + "grafana-tailnet",
+        ],
+        capture_output=True,
+        timeout=10,
+        check=False,
+    )
+    if result.returncode:
+        # The Docker daemon might still be starting, or the stack might be down for maintenance.
+        return False
+
+    (grafana_id, grafana, network, restart_policy), (tailnet_id, tailnet, _, _) = [
+        json.loads(line) for line in result.stdout.splitlines()
+    ]
+    if (
+        grafana["Status"] != "exited"
+        or not grafana["Error"].startswith("cannot join network of a non running container:")
+        or restart_policy != "unless-stopped"
+        or network != f"container:{tailnet_id}"
+        or tailnet["Status"] != "running"
+        or tailnet.get("Health", {}).get("Status") != "healthy"
+    ):
+        return False
+
+    subprocess.run(
+        [docker, "container", "start", grafana_id],
+        stdout=subprocess.DEVNULL,
+        check=True,
+        timeout=30,
+    )
+    print("Started Grafana after its Docker network namespace became ready.", flush=True)
+    return True
+
+
 def check(state_dir):
+    if recover_startup():
+        return
+
     last_recovery = state_dir / "last-recovery"
     if last_recovery.exists():
         elapsed = time.time() - last_recovery.stat().st_mtime
