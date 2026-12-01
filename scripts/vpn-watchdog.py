@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recover Grafana after a Docker startup race or a public ingress failure."""
+"""Recover Grafana after Docker network namespace or public ingress failures."""
 
 from enum import Enum, auto
 import json
@@ -12,6 +12,11 @@ import time
 LOCAL_LOGIN = "http://127.0.0.1:3000/login"
 PUBLIC_LOGIN = "https://grafana.mralexandrov.duckdns.org/login"
 COOLDOWN_SECONDS = 300
+NETWORK_NAMESPACE = "/proc/self/ns/net"
+CONTAINER_FORMAT = (
+    '[{{json .Id}},{{json .State}},'
+    '{{json .HostConfig.NetworkMode}},{{json .HostConfig.RestartPolicy.Name}}]'
+)
 
 
 class Probe(Enum):
@@ -52,49 +57,88 @@ def probe(url):
     return Probe.UNKNOWN
 
 
-def recover_startup():
-    docker = os.environ.get("DOCKER", "docker")
-    prefix = os.environ.get("CONTAINER_NAME_PREFIX", "")
+def inspect_containers(docker, names):
     result = subprocess.run(
-        [
-            docker, "container", "inspect", "--format",
-            '[{{json .Id}},{{json .State}},{{json .HostConfig.NetworkMode}},'
-            '{{json .HostConfig.RestartPolicy.Name}}]',
-            prefix + "grafana", prefix + "grafana-tailnet",
-        ],
+        [docker, "container", "inspect", "--format", CONTAINER_FORMAT, *names],
         capture_output=True,
         timeout=10,
         check=False,
     )
     if result.returncode:
-        # The Docker daemon might still be starting, or the stack might be down for maintenance.
-        return False
+        return []
 
-    (grafana_id, grafana, network, restart_policy), (tailnet_id, tailnet, _, _) = [
-        json.loads(line) for line in result.stdout.splitlines()
-    ]
+    containers = []
+    for line in result.stdout.splitlines():
+        container_id, state, network, restart_policy = json.loads(line)
+        # Healthcheck logs can change between inspections without a state change.
+        recovery_state = {
+            "Status": state["Status"],
+            "Error": state.get("Error", ""),
+            "StartedAt": state["StartedAt"],
+            "Health": state.get("Health", {}).get("Status"),
+        }
+        containers.append((container_id, recovery_state, network, restart_policy))
+    return containers
+
+
+def network_namespace(docker, container_id):
+    result = subprocess.run(
+        [docker, "exec", container_id, "readlink", NETWORK_NAMESPACE],
+        capture_output=True,
+        timeout=5,
+        check=False,
+    )
+    return result.stdout.strip() if result.returncode == 0 else b""
+
+
+def recover_docker_network():
+    docker = os.environ.get("DOCKER", "docker")
+    prefix = os.environ.get("CONTAINER_NAME_PREFIX", "")
+    names = (prefix + "grafana", prefix + "grafana-tailnet")
+    containers = inspect_containers(docker, names)
+    if len(containers) != 2:
+        # Docker may be starting, or the stack may be down for maintenance.
+        return False
+    (grafana_id, grafana, network, restart_policy), (tailnet_id, tailnet, _, _) = containers
     if (
-        grafana["Status"] != "exited"
-        or not grafana["Error"].startswith("cannot join network of a non running container:")
-        or restart_policy != "unless-stopped"
+        restart_policy != "unless-stopped"
         or network != f"container:{tailnet_id}"
         or tailnet["Status"] != "running"
-        or tailnet.get("Health", {}).get("Status") != "healthy"
+        or tailnet["Health"] != "healthy"
     ):
         return False
 
+    if grafana["Status"] == "running":
+        grafana_namespace = network_namespace(docker, grafana_id)
+        tailnet_namespace = network_namespace(docker, tailnet_id)
+        if not grafana_namespace or not tailnet_namespace or grafana_namespace == tailnet_namespace:
+            return False
+        command = ["restart", "--time", "10"]
+        message = "Restarted Grafana after detecting a detached network namespace."
+    elif (
+        grafana["Status"] == "exited"
+        and grafana["Error"].startswith("cannot join network of a non running container:")
+    ):
+        command = ["start"]
+        message = "Started Grafana after its Docker network namespace became ready."
+    else:
+        return False
+
+    # A manual stop or a new sidecar generation can invalidate the diagnosis.
+    if inspect_containers(docker, names) != containers:
+        return False
     subprocess.run(
-        [docker, "container", "start", grafana_id],
+        [docker, "container", *command, grafana_id],
         stdout=subprocess.DEVNULL,
         check=True,
         timeout=30,
     )
-    print("Started Grafana after its Docker network namespace became ready.", flush=True)
+    print(message, flush=True)
     return True
 
 
 def check(state_dir):
-    if recover_startup():
+    if recover_docker_network():
         return
 
     last_recovery = state_dir / "last-recovery"
