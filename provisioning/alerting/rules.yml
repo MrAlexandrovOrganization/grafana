@@ -303,13 +303,65 @@ groups:
             model:
               <<: *russia_threshold_model
               conditions:
-                - evaluator: {params: [50000], type: gt}
+                - evaluator: {params: [25000], type: gt}
         noDataState: OK
         execErrState: Error
         for: 5m
         annotations:
-          summary: 'На hostkey-russia открыто более 50 тысяч файлов'
-          description: 'Сравните число открытых дескрипторов по процессам и проверьте его рост у системных служб и контейнеров.'
+          summary: 'На hostkey-russia ядро выделило более 25 тысяч файловых структур'
+          description: 'Среднее первого поля /proc/sys/fs/file-nr за 5 минут выше 25 000. Проверьте динамику числа дескрипторов у системных служб и контейнеров.'
+        labels: {host: hostkey-russia, severity: warning}
+        isPaused: false
+
+      - uid: hostkey-russia-file-growth
+        title: HostkeyRussiaFileGrowth
+        condition: C
+        data:
+          - <<: *russia_query
+            relativeTimeRange: {from: 3600, to: 0}
+            model:
+              <<: *russia_model
+              expr: >-
+                deriv(node_filefd_allocated{host="hostkey-russia",job="node"}[1h]) * 3600
+                and count_over_time(node_filefd_allocated{host="hostkey-russia",job="node"}[1h]) >= 6
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [1000], type: gt}
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: 'На hostkey-russia быстро растёт число файловых структур ядра'
+          description: 'Темп роста первого поля /proc/sys/fs/file-nr превышает 1 000 в час. Сравните число дескрипторов по процессам, включая containerd и dockerd.'
+        labels: {host: hostkey-russia, severity: warning}
+        isPaused: false
+
+      - uid: hostkey-russia-swap-growth
+        title: HostkeyRussiaSwapGrowth
+        condition: C
+        data:
+          - <<: *russia_query
+            relativeTimeRange: {from: 3600, to: 0}
+            model:
+              <<: *russia_model
+              expr: >-
+                -deriv(node_memory_SwapFree_bytes{host="hostkey-russia",job="node"}[1h]) * 3600 / 1048576
+                and count_over_time(node_memory_SwapFree_bytes{host="hostkey-russia",job="node"}[1h]) >= 6
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [200], type: gt}
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: 'На hostkey-russia быстро сокращается свободный swap'
+          description: 'Свободный swap убывает быстрее чем на 200 МиБ в час. Проверьте остаток swap, VmSwap процессов и давление на память по PSI.'
         labels: {host: hostkey-russia, severity: warning}
         isPaused: false
 
