@@ -219,3 +219,119 @@ groups:
         labels:
           severity: critical
         isPaused: true
+
+  - orgId: 1
+    name: hostkey-russia
+    folder: Infrastructure
+    interval: 1m
+    rules:
+      - uid: hostkey-russia-load
+        title: HostkeyRussiaHighLoad
+        condition: C
+        data:
+          - &russia_query
+            refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model: &russia_model
+              datasource: {type: prometheus, uid: prometheus}
+              expr: 'avg_over_time(node_load1{host="hostkey-russia",job="node"}[5m])'
+              instant: true
+              range: false
+              refId: A
+          - &russia_last
+            refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              reducer: last
+              expression: A
+              datasource: {type: __expr__, uid: __expr__}
+              refId: B
+          - &russia_threshold
+            refId: C
+            datasourceUid: __expr__
+            model: &russia_threshold_model
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: {params: [12], type: gt}
+              datasource: {type: __expr__, uid: __expr__}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: 'На hostkey-russia сохраняется высокая нагрузка'
+          description: 'Среднее load1 за 5 минут превышает 12 уже 10 минут. Проверьте очередь процессов, CPU steal и ожидание диска.'
+        labels: {host: hostkey-russia, severity: warning}
+        isPaused: false
+
+      - uid: hostkey-russia-memory-pressure
+        title: HostkeyRussiaMemoryPressure
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'rate(node_pressure_memory_stalled_seconds_total{host="hostkey-russia",job="node"}[10m])'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [0.1], type: gt}
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: 'На hostkey-russia процессы блокируются из-за нехватки памяти'
+          description: 'Полная остановка из-за нехватки памяти занимает более 10% времени за 10 минут. Проверьте PSI, свободный swap и VmSwap процессов.'
+        labels: {host: hostkey-russia, severity: critical}
+        isPaused: false
+
+      - uid: hostkey-russia-files
+        title: HostkeyRussiaOpenFiles
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'avg_over_time(node_filefd_allocated{host="hostkey-russia",job="node"}[5m])'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [50000], type: gt}
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: 'На hostkey-russia открыто более 50 тысяч файлов'
+          description: 'Сравните число открытых дескрипторов по процессам и проверьте его рост у системных служб и контейнеров.'
+        labels: {host: hostkey-russia, severity: warning}
+        isPaused: false
+
+      - uid: hostkey-russia-metrics
+        title: HostkeyRussiaMetricsMissing
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'sum(count_over_time(node_load1{host="hostkey-russia",job="node"}[10m])) or vector(0)'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [5], type: lt}
+        noDataState: Alerting
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: 'С hostkey-russia поступает слишком мало метрик'
+          description: 'За 10 минут получено менее пяти измерений load1. Проверьте доступность хоста, Alloy, vmagent и доставку метрик в Prometheus на WSL.'
+        labels: {host: hostkey-russia, severity: critical}
+        isPaused: false
