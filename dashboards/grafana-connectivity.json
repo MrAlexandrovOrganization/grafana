@@ -1,0 +1,813 @@
+{
+  "uid": "grafana-connectivity",
+  "title": "Grafana · базы и VPN",
+  "tags": [
+    "grafana",
+    "postgresql",
+    "vpn"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "description": "Проверки из сетевого пространства Grafana на WSL. SQL проверяется раз в минуту. Доступность DERP означает ответ HTTPS с проверкой сертификата. Маршрут определяется по ответу Tailscale.",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Возраст проверки",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "description": "После трёх минут без обновлений результаты скрываются.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - max(grafana_probe_last_run_timestamp_seconds{host=\"wsl\"})",
+          "legendFormat": "WSL",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Нет данных",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 110
+              },
+              {
+                "color": "red",
+                "value": 180
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 2,
+      "title": "PostgreSQL · проверка SELECT 1",
+      "type": "stat",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 20,
+        "h": 4
+      },
+      "description": "Запрос выполняется через Grafana API. Если список источников недоступен, обязательные источники помечаются ошибкой.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "grafana_probe_sql_up{host=\"wsl\"} and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
+          "legendFormat": "{{datasource}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Нет данных",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Ошибка",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Доступно",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "eftexe5xy5hxca"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Location"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-english-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "English"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-health-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Здоровье"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-journal-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Дневник"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-search-task-metrics"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Поиск"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Путь до узла",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Последний ответ на Tailscale ping из контейнера Grafana. При потере UDP возможен переход на DERP.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(peer,host) ((grafana_probe_vpn_path{host=\"wsl\",path=\"direct\"} * 1) or (grafana_probe_vpn_path{host=\"wsl\",path=\"peer_relay\"} * 2) or (grafana_probe_vpn_path{host=\"wsl\",path=\"derp\"} * 3)) and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
+          "legendFormat": "{{peer}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Нет данных",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Нет связи",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Напрямую",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Peer relay",
+                  "color": "blue"
+                },
+                "3": {
+                  "text": "DERP",
+                  "color": "purple"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "russia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Russia"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "finland"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Finland"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "title": "DERP · доступность HTTPS",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Ответ /derp/probe с проверкой TLS. Доступность SQL показана отдельно.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "grafana_probe_derp_up{host=\"wsl\"} and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
+          "legendFormat": "{{region}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Нет данных",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Недоступен",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "Доступен",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "900"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "900 · Russia"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "901"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "901 · Finland"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Чтение из PostgreSQL",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "grafana_probe_sql_up{host=\"wsl\"} and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
+          "legendFormat": "{{datasource}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "maxDataPoints": 720,
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Нет данных",
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "spanNulls": false,
+            "insertNulls": 90000
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Ошибка",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Доступно",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "eftexe5xy5hxca"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Location"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-english-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "English"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-health-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Здоровье"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-journal-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Дневник"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-search-task-metrics"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Поиск"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "pageSize": 25,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Как менялся маршрут",
+      "type": "state-timeline",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 6
+      },
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(peer,host) ((grafana_probe_vpn_path{host=\"wsl\",path=\"direct\"} * 1) or (grafana_probe_vpn_path{host=\"wsl\",path=\"peer_relay\"} * 2) or (grafana_probe_vpn_path{host=\"wsl\",path=\"derp\"} * 3)) and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
+          "legendFormat": "{{peer}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "maxDataPoints": 720,
+      "interval": "1m",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Нет данных",
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "spanNulls": false,
+            "insertNulls": 90000
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Нет связи",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Напрямую",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "Peer relay",
+                  "color": "blue"
+                },
+                "3": {
+                  "text": "DERP",
+                  "color": "purple"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "russia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Russia"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "finland"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Finland"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "pageSize": 25,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Время успешного запроса через Grafana",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 9
+      },
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(grafana_probe_sql_duration_seconds{host=\"wsl\"} and (grafana_probe_sql_up{host=\"wsl\"} == 1)) and on(host) ((time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180) and on(host) (grafana_probe_discovery_up{host=\"wsl\"} == 1))",
+          "legendFormat": "{{datasource}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "eftexe5xy5hxca"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Location"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-english-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "English"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-health-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Здоровье"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-journal-postgres"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Дневник"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "notes-search-task-metrics"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Поиск"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Location",
+      "type": "link",
+      "url": "/d/4128eebc-4764-470e-9234-bba3ef454ef8",
+      "keepTime": true
+    },
+    {
+      "title": "English",
+      "type": "link",
+      "url": "/d/notes-english",
+      "keepTime": true
+    },
+    {
+      "title": "Сервисы",
+      "type": "link",
+      "url": "/d/service-availability",
+      "keepTime": true
+    }
+  ]
+}

@@ -17,6 +17,12 @@
       "file": "dashboards/service-availability.json",
       "destination": "service-availability.json",
       "location": "central"
+    },
+    {
+      "kind": "dashboards",
+      "file": "dashboards/grafana-connectivity.json",
+      "destination": "grafana-connectivity.json",
+      "location": "central"
     }
   ]
 }

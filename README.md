@@ -48,6 +48,11 @@ Grafana и VPN-контейнер вместе, с существующими о
 
 ### Проверка PostgreSQL и маршрутов Grafana на WSL
 
+[Grafana · базы и VPN](https://grafana.mralexandrov.duckdns.org/d/grafana-connectivity)
+показывает статус SQL, время ответа и смену маршрутов. Доступность входов DERP
+отображается отдельно от фактического маршрута. Панели скрывают устаревшие
+результаты через три минуты после последней проверки.
+
 Для WSL выполните `make install-grafana-probes` под пользователем с доступом
 к Docker и включённым linger из `~/projects/infra/observability/grafana`.
 Нужны Python 3.9+, systemd user manager, штатные образы Grafana с curl и
