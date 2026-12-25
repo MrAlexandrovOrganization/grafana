@@ -75,3 +75,5 @@ check: compose-layout-check
 include makefiles/observability.mk
 
 include makefiles/vpn-watchdog.mk
+
+include makefiles/grafana-probes.mk

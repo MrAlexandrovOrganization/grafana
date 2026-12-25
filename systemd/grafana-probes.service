@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Grafana PostgreSQL queries and Tailscale routes
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/projects/infra/observability/grafana
+Environment=GRAFANA_PROBE_FILE=%h/.monitoring-wsl/prometheus-targets/grafana-probes/grafana.prom
+ExecStart=/usr/bin/make grafana-probes
+TimeoutStartSec=50s

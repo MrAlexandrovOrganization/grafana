@@ -46,6 +46,61 @@ Grafana и VPN-контейнер вместе, с существующими о
 Для временного отключения выполни
 `systemctl --user disable --now grafana-vpn-watchdog.timer`.
 
+### Проверка PostgreSQL и маршрутов Grafana на WSL
+
+Для WSL выполните `make install-grafana-probes` под пользователем с доступом
+к Docker и включённым linger из `~/projects/infra/observability/grafana`.
+Нужны Python 3.9+, systemd user manager, штатные образы Grafana с curl и
+Tailscale. Первую проверку можно запустить командой `make grafana-probes`.
+Таймер `grafana-probes.timer` запускает проверку раз в минуту. Она только
+читает данные, не управляет маршрутизацией и не перезапускает контейнеры.
+
+`GRAFANA_PROBE_FILE` по умолчанию указывает на
+`~/.monitoring-wsl/prometheus-targets/grafana-probes/grafana.prom`. Alloy должен
+читать этот каталог через textfile collector по пути
+`/etc/alloy/targets/grafana-probes`. Для проверки используйте
+`systemctl --user status grafana-probes.timer`, `journalctl --user -u grafana-probes`
+и запрос `grafana_probe_sql_up` в Explore с источником Prometheus. Время последнего
+запуска в файле позволяет заметить зависший таймер даже при исправном сборе метрик.
+
+На WSL подкаталог `grafana-probes` создаётся первой проверкой. В приватном
+Compose overlay проекта Alloy добавьте переменную окружения сервиса `alloy`
+`ALLOY_TEXTFILE_DIRECTORY=/etc/alloy/targets/grafana-probes`. Добавьте путь
+к overlay в `COMPOSE_FILE` после основного файла и пересоздайте только Alloy.
+Проверьте, что прежние источники textfile не используются на этом хосте.
+Метрики собираются с существующего read-only mount targets.
+
+Проверка получает список всех PostgreSQL-источников по локальному API Grafana
+и параллельно выполняет `SELECT 1` через `/api/ds/query` с таймаутом HTTP 8 секунд.
+Для доступа используется учётная запись admin из окружения контейнера Grafana.
+В метрики попадают UID источников, статус и время запроса. Для важных источников
+задайте в приватной `.env` список `GRAFANA_REQUIRED_POSTGRES_UIDS` через пробел
+без кавычек, чтобы сохранять нулевой статус после их удаления. Для остальных
+источников правило сравнивает список с историей последних суток. Проверка не
+гарантирует права чтения конкретной таблицы или свежесть данных приложения.
+
+| Метрика | Значение |
+| --- | --- |
+| `grafana_probe_last_run_timestamp_seconds`, `grafana_probe_discovery_up` | Время последней завершённой проверки и наличие непустого списка PostgreSQL |
+| `grafana_probe_sql_up`, `grafana_probe_sql_duration_seconds` | Результат и длительность запроса по UID в метке `datasource` |
+| `grafana_probe_vpn_up`, `grafana_probe_vpn_path` | Ответ Tailscale на ping из grafana-tailnet для `peer=russia` и `peer=finland`. Последний успешный путь отмечен единицей в серии `path=direct`, `derp` или `peer_relay` |
+| `grafana_probe_derp_up` | Ответ HTTPS 200 на `/derp/probe` из сетевого пространства Grafana. Для `region=900` проверяется обычный TLS, для `901` сверяется отпечаток всего сертификата из карты Headscale |
+
+Проверка DERP показывает доступность входа HTTPS. Пересылку трафика по запасному
+пути подтверждает отдельное испытание с отключённым основным маршрутом.
+В Grafana откройте [правила](https://grafana.mralexandrov.duckdns.org/alerting/list)
+в группе `Infrastructure / grafana-probes`. Ошибка SQL, пропавший источник
+или отсутствие списка вызывают критический сигнал после двух минут. Для
+остановившегося таймера учитывается дополнительный запас в три минуты.
+Потеря ответа VPN-узла на три минуты, отказ DERP на пять минут и успешный SQL
+дольше трёх секунд в течение пяти минут дают отдельные предупреждения.
+Политика внешних уведомлений не меняется. Если сама Grafana остановлена,
+эти правила не вычисляются.
+
+Для отключения выполните `systemctl --user disable --now grafana-probes.timer`.
+При постоянном отключении снимите правила группы и удалите только её файл
+`grafana.prom`, иначе сработает контроль остановки.
+
 ## Уведомления
 
 Telegram-уведомления отключены. Шаблон контактных точек больше не требует

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Grafana datasources and VPN every minute
+
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=1min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

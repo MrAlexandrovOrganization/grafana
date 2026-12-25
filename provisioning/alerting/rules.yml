@@ -387,3 +387,123 @@ groups:
           description: 'За 10 минут получено менее пяти измерений load1. Проверьте доступность хоста, Alloy, vmagent и доставку метрик в Prometheus на WSL.'
         labels: {host: hostkey-russia, severity: critical}
         isPaused: false
+
+  - orgId: 1
+    name: grafana-probes
+    folder: Infrastructure
+    interval: 1m
+    rules:
+      - uid: grafana-probe-stale
+        title: GrafanaMonitorMissing
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'time() - (max(grafana_probe_last_run_timestamp_seconds * grafana_probe_discovery_up) or vector(0))'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [180], type: gt}
+        noDataState: Alerting
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: 'Grafana не проверяет источники PostgreSQL'
+          description: 'Нет свежего успешного списка источников. Проверьте grafana-probes.timer на WSL, доступ к Grafana API, Alloy и доставку метрик.'
+        labels: {severity: critical}
+        isPaused: false
+
+      - uid: grafana-probe-sql
+        title: GrafanaPostgresUnavailable
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'grafana_probe_sql_up or (present_over_time(grafana_probe_sql_up[24h]) * 0)'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [1], type: lt}
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: 'Grafana не получает ответ PostgreSQL от {{ $labels.datasource }}'
+          description: 'Источник исчез или не вернул единицу в ответ на SELECT 1. Проверьте источник в Grafana, права чтения и доступ к базе через VPN.'
+        labels: {severity: critical}
+        isPaused: false
+
+      - uid: grafana-probe-slow
+        title: GrafanaPostgresSlow
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'grafana_probe_sql_duration_seconds and (grafana_probe_sql_up == 1)'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [3], type: gt}
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: 'Медленный ответ PostgreSQL от {{ $labels.datasource }}'
+          description: 'Успешная проверка SELECT 1 через Grafana API занимает больше трёх секунд. Проверьте загрузку базы, Grafana и маршрут Tailscale.'
+        labels: {severity: warning}
+        isPaused: false
+
+      - uid: grafana-probe-peer
+        title: GrafanaVPNPeerUnavailable
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'grafana_probe_vpn_up'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [1], type: lt}
+        noDataState: OK
+        execErrState: Error
+        for: 3m
+        annotations:
+          summary: 'Из сети Grafana нет ответа от узла {{ $labels.peer }}'
+          description: 'Проверьте tailscale ping из grafana-tailnet и доступность реле. Состояние запросов SQL учитывается отдельно.'
+        labels: {severity: warning}
+        isPaused: false
+
+      - uid: grafana-probe-derp
+        title: GrafanaDERPDegraded
+        condition: C
+        data:
+          - <<: *russia_query
+            model:
+              <<: *russia_model
+              expr: 'grafana_probe_derp_up'
+          - *russia_last
+          - <<: *russia_threshold
+            model:
+              <<: *russia_threshold_model
+              conditions:
+                - evaluator: {params: [1], type: lt}
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: 'Из сети Grafana недоступен DERP региона {{ $labels.region }}'
+          description: 'Проверка HTTPS /derp/probe не прошла. Проверьте маршрут и сертификат. При рабочем прямом соединении запросы SQL могут оставаться доступными.'
+        labels: {severity: warning}
+        isPaused: false
