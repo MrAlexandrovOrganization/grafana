@@ -108,7 +108,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "grafana_probe_sql_up{host=\"wsl\"} and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
+          "expr": "grafana_probe_sql_up{org_id=\"1\",host=\"wsl\"} and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
           "legendFormat": "{{datasource}}",
           "instant": true,
           "range": false,
@@ -449,7 +449,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "grafana_probe_sql_up{host=\"wsl\"} and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
+          "expr": "grafana_probe_sql_up{org_id=\"1\",host=\"wsl\"} and on(host) (time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180)",
           "legendFormat": "{{datasource}}",
           "instant": false,
           "range": true,
@@ -689,7 +689,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(grafana_probe_sql_duration_seconds{host=\"wsl\"} and (grafana_probe_sql_up{host=\"wsl\"} == 1)) and on(host) ((time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180) and on(host) (grafana_probe_discovery_up{host=\"wsl\"} == 1))",
+          "expr": "(grafana_probe_sql_duration_seconds{org_id=\"1\",host=\"wsl\"} and (grafana_probe_sql_up{org_id=\"1\",host=\"wsl\"} == 1)) and on(host) ((time() - grafana_probe_last_run_timestamp_seconds{host=\"wsl\"} < 180) and on(host) (grafana_probe_discovery_up{host=\"wsl\"} == 1))",
           "legendFormat": "{{datasource}}",
           "instant": false,
           "range": true,

@@ -14,6 +14,8 @@ import tempfile
 import time
 
 
+# Match provisioning/dashboards and the alert group, independent of the admin UI session.
+ORG_ID = 1
 PEERS = {"russia": "100.64.0.5", "finland": "100.64.0.6"}
 REGIONS = ("900", "901")
 POSTGRES = {"postgres", "grafana-postgresql-datasource"}
@@ -38,7 +40,8 @@ def execute(container, *args):
 
 
 def api(path, body=None):
-    args = ["sh", "-c", API, "api", "http://127.0.0.1:3000/api/" + path]
+    args = ["sh", "-c", API, "api", "-H", f"X-Grafana-Org-Id: {ORG_ID}",
+            "http://127.0.0.1:3000/api/" + path]
     if body is not None:
         args += ["-H", "Content-Type: application/json", "--data-binary", json.dumps(body)]
     return json.loads(execute("grafana", *args))
@@ -49,6 +52,8 @@ def inventory():
     for ds in api("datasources"):
         if ds["type"] not in POSTGRES:
             continue
+        if ds["orgId"] != ORG_ID:
+            raise ValueError("unexpected datasource organization")
         uid = ds["uid"]
         if not UID.fullmatch(uid) or uid in sources:
             raise ValueError("invalid datasource inventory")
@@ -155,7 +160,7 @@ def collect():
         for uid in sorted(set(required) | sources.keys()):
             if not UID.fullmatch(uid):
                 raise ValueError("invalid required datasource UID")
-            label = f'{{datasource="{uid}"}}'
+            label = f'{{datasource="{uid}",org_id="{ORG_ID}"}}'
             if uid in queries:
                 up, duration = queries[uid].result()
                 lines.append(f"grafana_probe_sql_duration_seconds{label} {duration:.6f}")

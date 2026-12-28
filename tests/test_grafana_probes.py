@@ -21,8 +21,8 @@ class ProbeTests(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.sources = [
-            {"type": "postgres", "uid": "primary"},
-            {"type": "grafana-postgresql-datasource", "uid": "auto"},
+            {"orgId": 1, "type": "postgres", "uid": "primary"},
+            {"orgId": 1, "type": "grafana-postgresql-datasource", "uid": "auto"},
             {"type": "prometheus", "uid": "unrelated"},
         ]
         self.frames = [{"data": {"values": [[1]]}}]
@@ -55,9 +55,9 @@ class ProbeTests(unittest.TestCase):
             for self.error, self.timeout in [(False, False), (True, False), (False, True), (False, False)]:
                 result = probes.collect()
                 up = int(not self.error and not self.timeout)
-                self.assertIn(f'grafana_probe_sql_up{{datasource="primary"}} {up}', result)
-                self.assertIn('grafana_probe_sql_up{datasource="auto"} 1', result)
-                self.assertIn('grafana_probe_sql_duration_seconds{datasource="primary"} ', result)
+                self.assertIn(f'grafana_probe_sql_up{{datasource="primary",org_id="1"}} {up}', result)
+                self.assertIn('grafana_probe_sql_up{datasource="auto",org_id="1"} 1', result)
+                self.assertIn('grafana_probe_sql_duration_seconds{datasource="primary",org_id="1"} ', result)
                 self.assertIn('grafana_probe_vpn_path{peer="finland",path="derp"} 1', result)
                 self.assertIn('grafana_probe_vpn_path{peer="russia",path="direct"} 1', result)
                 self.assertIn('grafana_probe_derp_up{region="900"} 1', result)
@@ -65,6 +65,19 @@ class ProbeTests(unittest.TestCase):
                 self.assertIn("grafana_probe_last_run_timestamp_seconds ", result)
                 for forbidden in ("unrelated", "192.0.2.1", "secret", "private data", "example.org"):
                     self.assertNotIn(forbidden, result)
+
+    def test_admin_selected_another_organization(self):
+        def scoped_api(container, *args):
+            if ("-H", "X-Grafana-Org-Id: 1") not in zip(args, args[1:]):
+                return '[]' if args[-1].endswith("/datasources") else '{"results": {}}'
+            return self.fake(container, *args)
+
+        with patch.object(probes, "execute", scoped_api):
+            self.assertEqual(probes.inventory()["primary"], "postgres")
+            self.assertTrue(probes.sql("primary", "postgres"))
+            self.sources[0]["orgId"] = 2
+            with self.assertRaises(ValueError):
+                probes.inventory()
 
     def test_relay_after_initial_derp(self):
         replies = (
@@ -80,8 +93,8 @@ class ProbeTests(unittest.TestCase):
             self.assertFalse(probes.sql("primary", "postgres"))
             self.sources.pop(0)
             result = probes.collect()
-            self.assertIn('grafana_probe_sql_up{datasource="primary"} 0', result)
-            self.assertNotIn('duration_seconds{datasource="primary"}', result)
+            self.assertIn('grafana_probe_sql_up{datasource="primary",org_id="1"} 0', result)
+            self.assertNotIn('duration_seconds{datasource="primary",org_id="1"}', result)
             self.assertIn("grafana_probe_discovery_up 1", result)
             self.sources.clear()
             self.assertIn("grafana_probe_discovery_up 0", probes.collect())

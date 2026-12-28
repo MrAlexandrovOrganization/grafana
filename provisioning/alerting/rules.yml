@@ -423,7 +423,7 @@ groups:
           - <<: *russia_query
             model:
               <<: *russia_model
-              expr: 'grafana_probe_sql_up or (present_over_time(grafana_probe_sql_up[24h]) * 0)'
+              expr: 'grafana_probe_sql_up{org_id="1"} or (present_over_time(grafana_probe_sql_up{org_id="1"}[24h]) * 0)'
           - *russia_last
           - <<: *russia_threshold
             model:
@@ -446,7 +446,7 @@ groups:
           - <<: *russia_query
             model:
               <<: *russia_model
-              expr: 'grafana_probe_sql_duration_seconds and (grafana_probe_sql_up == 1)'
+              expr: 'grafana_probe_sql_duration_seconds{org_id="1"} and (grafana_probe_sql_up{org_id="1"} == 1)'
           - *russia_last
           - <<: *russia_threshold
             model:
