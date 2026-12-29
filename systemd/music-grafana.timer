@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the private music library every minute
+
+[Timer]
+OnStartupSec=15s
+OnUnitActiveSec=60s
+AccuracySec=3s
+
+[Install]
+WantedBy=timers.target

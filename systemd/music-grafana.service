@@ -1,0 +1,11 @@
+[Unit]
+Description=Publish private listening aggregates to local Grafana
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/music-grafana/current
+ExecStart=/usr/bin/python3 -B -m music.refresh
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=90
+LimitCORE=0

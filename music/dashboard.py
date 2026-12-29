@@ -108,6 +108,8 @@ def dashboard(catalog, log, stats):
     def chart(
         title, columns, rows, unit="short", x=0, w=12, h=9, vertical=False, matrix=False
     ):
+        if not rows and not total["starts"]:
+            return
         if not rows:
             add(
                 "text",
@@ -200,6 +202,15 @@ def dashboard(catalog, log, stats):
             targets,
         )
 
+    archive = (catalog.get("yandex") or {}).get("history")
+    imported = Counter()
+    for entry in archive or []:
+        try:
+            stamp = datetime.fromisoformat(entry["timestamp"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        if stamp.tzinfo:
+            imported[stamp.astimezone(UTC).date()] += 1
     dates = sorted(daily)
     span = f"{dates[0]} — {dates[-1]}" if dates else "Нет измеренных интервалов"
     note(
@@ -209,6 +220,24 @@ def dashboard(catalog, log, stats):
         "Снимок журнала v1. Время по местным часам плеера. Паузы и скачки позиции исключены, повторные интервалы учтены.",
         5,
     )
+    if imported:
+        chart(
+            "Яндекс · записи архива по дням (UTC)",
+            ["День", "Записи"],
+            [
+                [day.strftime("%d.%m.%y"), imported[day]]
+                for day in sorted(imported)[-14:]
+            ],
+            w=24,
+            vertical=True,
+        )
+    if not total["starts"]:
+        note(
+            "Журнал плеера пока пуст",
+            "Архив не сообщает время звучания. После первого запуска здесь появятся сессии, пропуски и повторы. "
+            "Для рейтингов по времени, карты часов и любимых участков нужны интервалы плеера.",
+            6,
+        )
     for data, title, limit in [
         (daily, "Дни", 14),
         (weeks, "Недели с пн", 12),
@@ -263,12 +292,13 @@ def dashboard(catalog, log, stats):
         [[str(i) if i < 4 else "4+", repeats[i]] for i in range(5)] if repeats else [],
         x=12,
     )
-    note(
-        "Как читать рейтинги",
-        "Первые пять по времени. Зачёт от 30 с или половины трека, если она короче. Пропуск — skip до зачёта. "
-        "Охват — средняя доля уникальных участков за сессию. Повтор одного места не увеличивает охват.",
-        5,
-    )
+    if total["starts"]:
+        note(
+            "Как читать рейтинги",
+            "Первые пять по времени. Зачёт от 30 с или половины трека, если она короче. Пропуск — skip до зачёта. "
+            "Охват — средняя доля уникальных участков за сессию. Повтор одного места не увеличивает охват.",
+            5,
+        )
     for group, title in [
         ("tracks", "Треки"),
         ("artists", "Исполнители"),
@@ -363,10 +393,10 @@ def dashboard(catalog, log, stats):
         h=7,
     )
     history = sum(not e.get("session") for e in catalog.get("history") or [])
-    archive = (catalog.get("yandex") or {}).get("history")
     note(
         "Границы данных",
         f"Выгрузка истории Яндекса — {len(archive) if isinstance(archive, list) else 'нет данных'}. "
+        "На графике до 14 последних дат архива с известным часовым поясом. "
         f"Старых запусков без сессии в выборке — {history}. Событий вне каталога — {missing}. "
         "Эти записи исключены. Привязка Яндекса не указывает, где играл трек. "
         "Повтор — отдельная сессия repeat. Участок — одна из 40 равных частей, при равенстве первая. "
