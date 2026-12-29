@@ -1,0 +1,2542 @@
+{
+  "uid": "music-private-v1",
+  "title": "Фонотека · прослушивания",
+  "editable": false,
+  "schemaVersion": 41,
+  "timepicker": {
+    "hidden": true
+  },
+  "refresh": "",
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Фонотека   /   2025-01-05 — 2025-01-06",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Звучание **0:00:46** · треков **1** · **1** зачтено из **3** сессий · перемоток **1**.  \nСнимок журнала v1. Время по местным часам плеера. Паузы и скачки позиции исключены, повторные интервалы учтены."
+      },
+      "fieldConfig": {},
+      "targets": [],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 2,
+      "type": "barchart",
+      "title": "Дни · до 14 периодов",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "options": {
+        "orientation": "vertical",
+        "stacking": "normal",
+        "showValue": "never",
+        "barRadius": 0.04,
+        "xTickLabelRotation": -45,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Дата"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Дата"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Вручную"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Авто"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7198FA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Повтор"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB357"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Дата",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Вручную",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Авто",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Повтор",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "05.01.25",
+                    "06.01.25"
+                  ],
+                  [
+                    10.0,
+                    25.0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    10
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 3,
+      "type": "barchart",
+      "title": "Недели с пн · до 12 периодов",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "options": {
+        "orientation": "vertical",
+        "stacking": "normal",
+        "showValue": "never",
+        "barRadius": 0.04,
+        "xTickLabelRotation": -45,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Дата"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Дата"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Вручную"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Авто"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7198FA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Повтор"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB357"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Дата",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Вручную",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Авто",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Повтор",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "30.12.24",
+                    "06.01.25"
+                  ],
+                  [
+                    10.0,
+                    25.0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    10
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Ритм недели · Пн–Чт · минуты",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 26
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "width": 64,
+            "cellOptions": {
+              "type": "color-background",
+              "mode": "basic"
+            }
+          },
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "min": 0,
+          "max": 0.4166666666666667,
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Час"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Час",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Пн",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Вт",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Ср",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Чт",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "00",
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                    "12",
+                    "13",
+                    "14",
+                    "15",
+                    "16",
+                    "17",
+                    "18",
+                    "19",
+                    "20",
+                    "21",
+                    "22",
+                    "23"
+                  ],
+                  [
+                    0.4166666666666667,
+                    0.16666666666666666,
+                    0.016666666666666666,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Ритм недели · Пт–Вс · минуты",
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 26
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "width": 80,
+            "cellOptions": {
+              "type": "color-background",
+              "mode": "basic"
+            }
+          },
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "min": 0,
+          "max": 0.4166666666666667,
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Час"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Час",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Пт",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Сб",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Вс",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "00",
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                    "12",
+                    "13",
+                    "14",
+                    "15",
+                    "16",
+                    "17",
+                    "18",
+                    "19",
+                    "20",
+                    "21",
+                    "22",
+                    "23"
+                  ],
+                  [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    0.16666666666666666
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 6,
+      "type": "barchart",
+      "title": "Сессии по времени звучания",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Время"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Время"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Сессии"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Время",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Сессии",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "0 с",
+                    "<10 с",
+                    "10–29 с",
+                    "30–119 с",
+                    "2–5 мин",
+                    "≥5 мин"
+                  ],
+                  [
+                    0,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 7,
+      "type": "barchart",
+      "title": "Повторные запуски на трек",
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Повторы"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Повторы"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Треки"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Повторы",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Треки",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4+"
+                  ],
+                  [
+                    0,
+                    1,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 8,
+      "type": "text",
+      "title": "Как читать рейтинги",
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Первые пять по времени. Зачёт от 30 с или половины трека, если она короче. Пропуск — skip до зачёта. Охват — средняя доля уникальных участков за сессию. Повтор одного места не увеличивает охват."
+      },
+      "fieldConfig": {},
+      "targets": [],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 9,
+      "type": "barchart",
+      "title": "Треки · время",
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Звучание"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Звучание",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1 · Сигнал А"
+                  ],
+                  [
+                    46
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Треки · сессии",
+      "gridPos": {
+        "x": 8,
+        "y": 54,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Зачёт"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Пропуск"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7198FA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Прочие"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB357"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Зачёт",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Пропуск",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Прочие",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1"
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    1
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Треки · охват",
+      "gridPos": {
+        "x": 16,
+        "y": 54,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "max": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Охват"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Охват",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1"
+                  ],
+                  [
+                    0.10333333333333333
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 12,
+      "type": "barchart",
+      "title": "Исполнители · время",
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Звучание"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Звучание",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1 · Автор А"
+                  ],
+                  [
+                    46
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Исполнители · сессии",
+      "gridPos": {
+        "x": 8,
+        "y": 63,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Зачёт"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Пропуск"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7198FA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Прочие"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB357"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Зачёт",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Пропуск",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Прочие",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1"
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    1
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 14,
+      "type": "barchart",
+      "title": "Исполнители · охват",
+      "gridPos": {
+        "x": 16,
+        "y": 63,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "max": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Охват"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Охват",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1"
+                  ],
+                  [
+                    0.10333333333333333
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 15,
+      "type": "barchart",
+      "title": "Альбомы · время",
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Звучание"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Звучание",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1 · Сборник А"
+                  ],
+                  [
+                    46
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 16,
+      "type": "barchart",
+      "title": "Альбомы · сессии",
+      "gridPos": {
+        "x": 8,
+        "y": 72,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Зачёт"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Пропуск"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7198FA"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Прочие"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB357"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Зачёт",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Пропуск",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Прочие",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1"
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    1
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 17,
+      "type": "barchart",
+      "title": "Альбомы · охват",
+      "gridPos": {
+        "x": 16,
+        "y": 72,
+        "w": 8,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Место"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "max": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Место"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Охват"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Место",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Охват",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1"
+                  ],
+                  [
+                    0.10333333333333333
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 18,
+      "type": "barchart",
+      "title": "7 суток до последнего интервала",
+      "gridPos": {
+        "x": 0,
+        "y": 81,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Выборка"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Выборка"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Впервые в журнале"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Знакомые"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7198FA"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Выборка",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Впервые в журнале",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Знакомые",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "Треки"
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 19,
+      "type": "barchart",
+      "title": "Пик звучания · № трека",
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 12,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Участок"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Участок"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Звучание"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Участок",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Звучание",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "№1 · 5.0–7.5 с"
+                  ],
+                  [
+                    7.5
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 20,
+      "type": "barchart",
+      "title": "Звучание по привязке трека",
+      "gridPos": {
+        "x": 12,
+        "y": 87,
+        "w": 12,
+        "h": 9
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Каталог"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Каталог"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Время"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Каталог",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Время",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "Яндекс"
+                  ],
+                  [
+                    46
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 21,
+      "type": "barchart",
+      "title": "Покрытие каталога · треки",
+      "gridPos": {
+        "x": 0,
+        "y": 96,
+        "w": 24,
+        "h": 7
+      },
+      "options": {
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barRadius": 0.04,
+        "xTickLabelRotation": 0,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "xField": "Источник"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Источник"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Звучали"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#55C9B0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Нет интервалов"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7198FA"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "snapshot",
+          "datasource": {
+            "type": "grafana",
+            "uid": "grafana"
+          },
+          "snapshot": [
+            {
+              "schema": {
+                "refId": "A",
+                "fields": [
+                  {
+                    "name": "Источник",
+                    "type": "string"
+                  },
+                  {
+                    "name": "Звучали",
+                    "type": "number"
+                  },
+                  {
+                    "name": "Нет интервалов",
+                    "type": "number"
+                  }
+                ]
+              },
+              "data": {
+                "values": [
+                  [
+                    "Яндекс ID"
+                  ],
+                  [
+                    1
+                  ],
+                  [
+                    0
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    },
+    {
+      "id": 22,
+      "type": "text",
+      "title": "Границы данных",
+      "gridPos": {
+        "x": 0,
+        "y": 103,
+        "w": 24,
+        "h": 8
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Выгрузка истории Яндекса — 2. Старых запусков без сессии в выборке — 1. Событий вне каталога — 0. Эти записи исключены. Привязка Яндекса не указывает, где играл трек. Повтор — отдельная сессия repeat. Участок — одна из 40 равных частей, при равенстве первая. Пустая ячейка означает отсутствие интервалов. История до начала регистрации неизвестна."
+      },
+      "fieldConfig": {},
+      "targets": [],
+      "datasource": {
+        "type": "grafana",
+        "uid": "grafana"
+      }
+    }
+  ]
+}
